@@ -13,6 +13,7 @@ permissions:
 jobs:
   backend:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout source code
         uses: actions/checkout@v4
@@ -30,6 +31,7 @@ jobs:
 
   frontend:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout source code
         uses: actions/checkout@v4
@@ -84,9 +86,13 @@ jobs:
             ${{ secrets.DOCKERHUB_USERNAME }}/smart-hospital-management-frontend:${{ github.sha }}
 
   deployment:
-    runs-on: self-hosted
+    runs-on: [self-hosted, Windows, X64]
     needs: docker
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+
+    defaults:
+      run:
+        shell: powershell
 
     steps:
       - name: Checkout source code
@@ -99,7 +105,6 @@ jobs:
         run: docker compose up -d --remove-orphans
 
       - name: Smoke test frontend
-        shell: powershell
         run: |
           $success = $false
 
