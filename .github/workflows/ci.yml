@@ -13,7 +13,6 @@ permissions:
 jobs:
   backend:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout source code
         uses: actions/checkout@v4
@@ -31,7 +30,6 @@ jobs:
 
   frontend:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout source code
         uses: actions/checkout@v4
@@ -84,3 +82,49 @@ jobs:
           tags: |
             ${{ secrets.DOCKERHUB_USERNAME }}/smart-hospital-management-frontend:latest
             ${{ secrets.DOCKERHUB_USERNAME }}/smart-hospital-management-frontend:${{ github.sha }}
+
+  deployment:
+    runs-on: self-hosted
+    needs: docker
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Pull latest Docker images
+        run: docker compose pull
+
+      - name: Deploy application locally
+        run: docker compose up -d --remove-orphans
+
+      - name: Smoke test frontend
+        shell: powershell
+        run: |
+          $success = $false
+
+          for ($i = 1; $i -le 12; $i++) {
+            try {
+              $response = Invoke-WebRequest `
+                -Uri "http://localhost:3000" `
+                -UseBasicParsing `
+                -TimeoutSec 5
+
+              if ($response.StatusCode -eq 200) {
+                $success = $true
+                break
+              }
+            }
+            catch {
+              Start-Sleep -Seconds 5
+            }
+          }
+
+          if (-not $success) {
+            throw "Frontend smoke test failed"
+          }
+
+          Write-Host "Frontend smoke test passed!"
+
+      - name: Check deployment status
+        run: docker compose ps

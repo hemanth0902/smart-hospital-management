@@ -1,3 +1,4 @@
+
 services:
   mysql:
     image: mysql:8.4
@@ -13,7 +14,7 @@ services:
       retries: 30
 
   backend:
-    build: ./backend
+    image: hemanthpoojary/smart-hospital-management-backend:latest
     environment:
       DB_URL: jdbc:mysql://mysql:3306/hospital_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       DB_USERNAME: root
@@ -25,7 +26,7 @@ services:
         condition: service_healthy
 
   frontend:
-    build: ./frontend
+    image: hemanthpoojary/smart-hospital-management-frontend:latest
     ports:
       - "3000:80"
     depends_on:
