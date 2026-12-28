@@ -104,8 +104,7 @@ jobs:
       - name: Deploy application locally
         run: docker compose up -d --remove-orphans
 
-      - name: Smoke test frontend
-        run: curl.exe --fail --silent --show-error --retry 12 --retry-delay 5 --retry-connrefused http://localhost:3000 -o NUL
-
+      - - name: Smoke test frontend
+  run: curl.exe --fail --silent --show-error --retry 12 --retry-delay 5 --retry-connrefused http://127.0.0.1:3000/ -o NUL
       - name: Check deployment status
         run: docker compose ps
